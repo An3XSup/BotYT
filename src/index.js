@@ -190,7 +190,7 @@ async function captureStats(videoId) {
   });
 
   // Aguarda o carregamento da página para capturar as estatísticas
-  await page.waitForTimeout(5000);
+  await sleep(5000);
 
   const stats = await page.evaluate(() => {
     const q = (sel) => document.querySelector(sel);
