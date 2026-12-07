@@ -6,9 +6,11 @@ const { spawn } = require('child_process');
 const PORT = parseInt(process.env.PANEL_PORT || '3000', 10);
 const BOT_DIR = path.join(__dirname, '..');
 const DASHBOARD_PATH = path.join(__dirname, '..', 'public', 'dashboard.html');
+const REPORTS_FILE = path.join(BOT_DIR, 'data', 'reports.json');
 
 let child = null;
 let logs = [];
+let reports = [];
 
 function appendLog(text) {
   const lines = text.toString().split('\n').filter((l) => l.trim().length > 0);
@@ -39,6 +41,17 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && pathname === '/api/logs') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ logs }));
+  }
+
+  if (req.method === 'GET' && pathname === '/api/reports') {
+    try {
+      const data = fs.existsSync(REPORTS_FILE) ? JSON.parse(fs.readFileSync(REPORTS_FILE, 'utf8')) : [];
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ reports: data }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: String(e) }));
+    }
   }
 
   if (req.method === 'POST' && pathname === '/api/start') {

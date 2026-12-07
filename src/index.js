@@ -316,6 +316,21 @@ async function runVideo(videoId) {
   const after = config.REPORT ? await captureStats(videoId) : null;
 
   printReport(before, after);
+
+  // Salva o relatório em um arquivo
+  const reportData = {
+    videoId,
+    timestamp: new Date().toISOString(),
+    before,
+    after,
+  };
+  reports.push(reportData);
+  try {
+    fs.mkdirSync(path.join(__dirname, '..', 'data'), { recursive: true });
+    fs.writeFileSync(path.join(__dirname, '..', 'data', 'reports.json'), JSON.stringify(reports, null, 2));
+  } catch (e) {
+    // ignora falhas de escrita
+  }
 }
 
 (async () => {
