@@ -34,8 +34,61 @@ async function sendLike(page) {
 }
 
 /**
+ * Publica um comentário no YouTube.
+ * Retorna true se o comentário foi publicado.
+ */
+async function sendComment(page, text) {
+  // Preenche o campo de comentário
+  const filled = await page.evaluate((txt) => {
+    const textarea = document.querySelector('textarea') || document.querySelector('[contenteditable="true"]');
+    if (!textarea) return false;
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+    setter.call(textarea, txt);
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    textarea.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }, text);
+
+  if (!filled) {
+    // Fallback: digita o texto manualmente no textarea visível
+    const handles = await page.$$('textarea');
+    for (const handle of handles) {
+      try {
+        if (await handle.isVisible()) {
+          await handle.type(text);
+          break;
+        }
+      } catch (e) {}
+    }
+  }
+
+  // Aguarda um pouco para o React atualizar o estado do campo
+  await sleep(1000);
+
+  // Clica no botão "Publicar"
+  const published = await page.evaluate(() => {
+    const btns = Array.from(document.querySelectorAll('button'));
+    const pub = btns.find((b) =>
+      /publicar|postar|comentar|enviar/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || ''))
+    );
+    if (pub) {
+      pub.click();
+      return true;
+    }
+    return false;
+  });
+
+  if (!published) {
+    // Fallback: pressiona Enter
+    await page.keyboard.press('Enter');
+  }
+
+  return published;
+}
+
+/**
  * Simula uma única viewer assistindo o vídeo no YouTube.
- * Abre uma instância do Chrome, dá play, espera, curte (opcional) e fecha.
+ * Abre uma instância do Chrome, dá play, espera, curte e comenta (opcional) e fecha.
  */
 async function simulateView() {
   console.log(`  -> Iniciando view...`);
@@ -75,12 +128,23 @@ async function simulateView() {
   // Simula a duração de assistido
   await sleep(config.VIEW_DURATION * 1000);
 
-  // Se configurado, envia o like
+  // Se habilitado, curte o vídeo
   if (config.LIKES) {
     const liked = await sendLike(page);
     if (liked) {
       console.log('👍 Like enviado!');
       await sleep(2000 + Math.random() * 3000);
+    }
+  }
+
+  // Se habilitado, comenta no vídeo
+  if (config.COMMENTS) {
+    const text =
+      config.COMMENT_TEXTS[Math.floor(Math.random() * config.COMMENT_TEXTS.length)];
+    const commented = await sendComment(page, text);
+    if (commented) {
+      console.log(`💬 Comentário enviado: "${text}"`);
+      await sleep(3000);
     }
   }
 
@@ -93,6 +157,7 @@ async function simulateView() {
   console.log(`Views a simular: ${config.TOTAL_VIEWS}`);
   console.log(`Duração por view: ${config.VIEW_DURATION}s`);
   console.log(`Curtidas: ${config.LIKES ? 'sim' : 'não'}`);
+  console.log(`Comentários: ${config.COMMENTS ? 'sim' : 'não'}`);
   console.log(`Headless: ${config.HEADLESS}`);
 
   for (let i = 1; i <= config.TOTAL_VIEWS; i++) {

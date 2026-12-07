@@ -1,14 +1,14 @@
 # 🤖 YouTube Views Bot
 
-Bot em **Node.js** que simula views e curtidas no YouTube usando o **Puppeteer** (automação de navegador).
+Bot em **Node.js** que simula views, curtidas e comentários no YouTube usando o **Puppeteer** (automação de navegador).
 
 ---
 
 ## ⚠️ Aviso importante
 
-Este projeto **não é oficial** e as ações de views/curtidas falsas **violam os Termos de Serviço do YouTube**. O uso pode resultar em:
+Este projeto **não é oficial** e as ações de views/curtidas/comentários falsos **violam os Termos de Serviço do YouTube**. O uso pode resultar em:
 
-- Remoção das views/curtidas;
+- Remoção das ações realizadas;
 - Restrição da sua conta;
 - Problemas com a monetização do canal.
 
@@ -112,19 +112,23 @@ TOTAL_VIEWS=10
 VIEW_DURATION=30
 VIEW_DELAY=5000
 LIKES=true
+COMMENTS=true
+COMMENT_TEXTS=Que vídeo incrível! 🔥,Muito bem feito! 👍,Amei! 🔥🔥🔥,Excelente conteúdo!
 HEADLESS=true
 ```
 
 4. Ajuste para os seus desejado:
 
-| Variável     | O que faz                        | Exemplo       | Recomendado para iniciante |
-| ------------ | -------------------------------- | ------------- | -------------------------- |
-| `VIDEO_ID`   | ID do vídeo que será "visualizado" | `dQw4w9WgXcQ` | **Coloque o ID do seu vídeo** |
-| `TOTAL_VIEWS`| Quantas views simular           | `10`         | Comece com `5` ou `10`     |
-| `VIEW_DURATION`| Segundos que o "viewer" assiste | `30`         | `15` a `60`                |
-| `VIEW_DELAY` | Pausa entre views (em ms)       | `5000`       | `3000` a `10000`           |
-| `LIKES`      | Curtir junto com a view?       | `true`       | `true`                     |
-| `HEADLESS`   | `true` = sem tela | `false` = abre o Chrome | `true` |
+| Variável       | O que faz                                      | Exemplo                          | Recomendado para iniciante |
+| -------------- | ---------------------------------------------- | -------------------------------- | -------------------------- |
+| `VIDEO_ID`     | ID do vídeo que será "visualizado"            | `dQw4w9WgXcQ`                    | **Coloque o ID do seu vídeo** |
+| `TOTAL_VIEWS`  | Quantas views simular                         | `10`                             | Comece com `5` ou `10`     |
+| `VIEW_DURATION`| Segundos que o "viewer" assiste               | `30`                             | `15` a `60`                |
+| `VIEW_DELAY`   | Pausa entre views (em ms)                     | `5000`                           | `3000` a `10000`           |
+| `LIKES`        | Curtir junto com a view?                    | `true`                           | `true`                     |
+| `COMMENTS`     | Comentar junto com a view?                  | `true`                           | `true`                     |
+| `COMMENT_TEXTS`| Textos de comentário (separados por vírgula) | `Que vídeo incrível! 🔥,...`     | Deixe o padrão ou crie o seu |
+| `HEADLESS`     | `true` = sem tela \| `false` = abre o Chrome | `true`                           | `true`                     |
 
 Exemplo de arquivo pronto para uso:
 
@@ -134,6 +138,8 @@ TOTAL_VIEWS=10
 VIEW_DURATION=30
 VIEW_DELAY=5000
 LIKES=true
+COMMENTS=true
+COMMENT_TEXTS=Que vídeo incrível! 🔥,Muito bem feito! 👍,Amei! 🔥🔥🔥,Excelente conteúdo!
 HEADLESS=true
 ```
 
@@ -175,7 +181,8 @@ Pronto! O bot vai:
 3. Dar play no vídeo;
 4. Esperar o tempo de `VIEW_DURATION`;
 5. Curtir (se `LIKES=true`);
-6. Fechar e simular a próxima view.
+6. Comentar (se `COMMENTS=true`);
+7. Fechar e simular a próxima view.
 
 ---
 
@@ -189,6 +196,7 @@ Vídeo alvo: https://www.youtube.com/watch?v=SEU_VIDEO_ID
 Views a simular: 10
 Duração por view: 30s
 Curtidas: sim
+Comentários: sim
 Headless: true
 
 Iniciando view 1/10...
@@ -196,6 +204,7 @@ Iniciando view 1/10...
   -> Iniciando view...
 
 👍 Like enviado!
+💬 Comentário enviado: "Que vídeo incrível! 🔥"
 ✅ View 1 concluída!
 ...
 ```
@@ -227,7 +236,8 @@ Quando terminar, aparecerá:
 3. Dá play no vídeo (muted para respeitar autoplay);
 4. Espera o tempo definido em `VIEW_DURATION`;
 5. Clica no botão de curtida (se habilitado);
-6. Fecha o browser e simula a próxima view.
+6. Publica um comentário (se habilitado);
+7. Fecha o browser e simula a próxima view.
 
 ---
 
