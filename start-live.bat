@@ -6,7 +6,7 @@ cd /d "%~dp0"
 echo Iniciando YouTube Views Bot para LIVE...
 echo.
 
-set VIDEO_ID=SEU_VIDEO_ID_DA_LIVE
+set VIDEOS=SEU_VIDEO_ID_DA_LIVE
 set TOTAL_VIEWS=50
 set LIVE_DURATION=60
 set CONCURRENT_VIEWS=50

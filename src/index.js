@@ -81,10 +81,6 @@ async function sendComment(page, text) {
     return false;
   });
 
-  if (!published) {
-    await page.keyboard.press('Enter');
-  }
-
   if (published) commentsSent++;
   return published;
 }
@@ -120,13 +116,22 @@ async function simulateView(videoId, viewNumber) {
 
   await page.waitForSelector('video', { timeout: 30000 });
 
-  // Detecta se o vídeo é uma live (liveStreamingId é definido para lives)
+  // Detecta se o vídeo é uma live pelos elementos conhecidos da página.
   const isLive = await page.evaluate(() => {
     const video = document.querySelector('video');
-    return !!(video && video.liveStreamingId);
+    return !!(
+      video &&
+      (video.liveStreamingId ||
+        document.querySelector('yt-live-chat-app') ||
+        document.querySelector('[class*="live-badge"]'))
+    );
   });
 
-  const duration = isLive ? config.LIVE_DURATION : Math.random() * (config.MAX_VIEW_DURATION - config.MIN_VIEW_DURATION) + config.MIN_VIEW_DURATION;
+  const minDuration = Math.min(config.MIN_VIEW_DURATION, config.MAX_VIEW_DURATION);
+  const maxDuration = Math.max(config.MIN_VIEW_DURATION, config.MAX_VIEW_DURATION);
+  const duration = isLive
+    ? config.LIVE_DURATION
+    : Math.random() * (maxDuration - minDuration) + minDuration;
 
   console.log(`  -> Tipo: ${isLive ? '🔴 LIVE' : '📺 VÍDEO'}`);
 
@@ -213,9 +218,11 @@ async function captureStats(videoId) {
  */
 function parseNum(value) {
   if (value === null || value === undefined) return null;
-  const match = String(value).match(/[\d.]+/);
+  const match = String(value).match(/\d[\d.,]*\d|\d/);
   if (!match) return null;
-  const num = parseFloat(match[0]);
+  let normalized = match[0].replace(/\./g, '');
+  normalized = normalized.replace(',', '.');
+  const num = parseFloat(normalized);
   return isNaN(num) ? null : num;
 }
 
@@ -247,9 +254,15 @@ function printReport(before, after) {
     console.log(`  Comentários: ${formatNum(parseNum(after.comments))}`);
 
     if (before) {
-      const deltaViews = parseNum(after.views) - parseNum(before.views);
-      const deltaLikes = parseNum(after.likes) - parseNum(before.likes);
-      const deltaComments = parseNum(after.comments) - parseNum(before.comments);
+      const afterViews = parseNum(after.views);
+      const beforeViews = parseNum(before.views);
+      const afterLikes = parseNum(after.likes);
+      const beforeLikes = parseNum(before.likes);
+      const afterComments = parseNum(after.comments);
+      const beforeComments = parseNum(before.comments);
+      const deltaViews = afterViews !== null && beforeViews !== null ? afterViews - beforeViews : null;
+      const deltaLikes = afterLikes !== null && beforeLikes !== null ? afterLikes - beforeLikes : null;
+      const deltaComments = afterComments !== null && beforeComments !== null ? afterComments - beforeComments : null;
 
       console.log('\n💹 GANHOS:');
       console.log(`  Views: ${deltaViews !== null ? (deltaViews >= 0 ? '+' : '') + formatNum(deltaViews) : '—'}`);
@@ -306,10 +319,16 @@ async function runVideo(videoId) {
 (async () => {
   console.log('🤖 YouTube Views Bot iniciado!');
 
+  if (!config.VIDEOS.length || config.VIDEOS.includes('SEU_VIDEO_ID_AQUI')) {
+    throw new Error('Configure ao menos um ID válido em VIDEOS no arquivo .env.');
+  }
+
   for (const videoId of config.VIDEOS) {
     await runVideo(videoId);
   }
 
   console.log('\n🎉 Bot finalizado!');
-  process.exit(0);
-})();
+})().catch((error) => {
+  console.error(`\n❌ Erro fatal: ${error.message}`);
+  process.exitCode = 1;
+});

@@ -1,5 +1,16 @@
 require('dotenv').config();
 
+function envInt(name, fallback, minimum = 0) {
+  const value = parseInt(process.env[name] ?? fallback, 10);
+  if (!Number.isFinite(value)) return fallback;
+  return Math.max(minimum, value);
+}
+
+function envBool(name, fallback = true) {
+  if (process.env[name] === undefined) return fallback;
+  return !['false', '0', 'no', 'off'].includes(process.env[name].trim().toLowerCase());
+}
+
 const VIDEOS = process.env.VIDEOS
   ? process.env.VIDEOS.split(',').map((v) => v.trim()).filter(Boolean)
   : [process.env.VIDEO_ID || 'SEU_VIDEO_ID_AQUI'];
@@ -7,16 +18,16 @@ const VIDEOS = process.env.VIDEOS
 module.exports = {
   VIDEOS,
   VIDEO_ID: VIDEOS[0],
-  TOTAL_VIEWS: parseInt(process.env.TOTAL_VIEWS || '10', 10),
-  VIEW_DURATION: parseInt(process.env.VIEW_DURATION || '30', 10),
-  MIN_VIEW_DURATION: parseInt(process.env.MIN_VIEW_DURATION || '15', 10),
-  MAX_VIEW_DURATION: parseInt(process.env.MAX_VIEW_DURATION || '90', 10),
-  VIEW_DELAY: parseInt(process.env.VIEW_DELAY || '5000', 10),
-  LIVE_DURATION: parseInt(process.env.LIVE_DURATION || '60', 10),
-  CONCURRENT_VIEWS: parseInt(process.env.CONCURRENT_VIEWS || '1', 10),
-  LIKES: process.env.LIKES !== 'false',
-  COMMENTS: process.env.COMMENTS !== 'false',
+  TOTAL_VIEWS: envInt('TOTAL_VIEWS', 10, 1),
+  VIEW_DURATION: envInt('VIEW_DURATION', 30, 1),
+  MIN_VIEW_DURATION: envInt('MIN_VIEW_DURATION', 15, 1),
+  MAX_VIEW_DURATION: envInt('MAX_VIEW_DURATION', 90, 1),
+  VIEW_DELAY: envInt('VIEW_DELAY', 5000, 0),
+  LIVE_DURATION: envInt('LIVE_DURATION', 60, 1),
+  CONCURRENT_VIEWS: envInt('CONCURRENT_VIEWS', 1, 1),
+  LIKES: envBool('LIKES'),
+  COMMENTS: envBool('COMMENTS'),
   COMMENT_TEXTS: (process.env.COMMENT_TEXTS || 'Que vídeo incrível! 🔥,Muito bem feito! 👍,Amei! 🔥🔥🔥,Excelente conteúdo!').split(',').map((t) => t.trim()).filter(Boolean),
-  REPORT: process.env.REPORT !== 'false',
-  HEADLESS: process.env.HEADLESS !== 'false',
+  REPORT: envBool('REPORT'),
+  HEADLESS: envBool('HEADLESS'),
 };
