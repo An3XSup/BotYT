@@ -117,6 +117,16 @@ async function simulateView() {
 
   await page.waitForSelector('video', { timeout: 30000 });
 
+  // Detecta se o vídeo é uma live (liveStreamingId é definido para lives)
+  const isLive = await page.evaluate(() => {
+    const video = document.querySelector('video');
+    return !!(video && video.liveStreamingId);
+  });
+
+  const duration = isLive ? config.LIVE_DURATION : config.VIEW_DURATION;
+
+  console.log(`  -> Tipo: ${isLive ? '🔴 LIVE' : '📺 VÍDEO'}`);
+
   // Dá play no vídeo (muted para respeitar a política de autoplay)
   await page.evaluate(() => {
     const video = document.querySelector('video');
@@ -126,8 +136,8 @@ async function simulateView() {
     if (playPromise) playPromise.catch(() => {});
   });
 
-  // Simula a duração de assistido
-  await sleep(config.VIEW_DURATION * 1000);
+  // Simula a duração de assistido (ou a duração da live)
+  await sleep(duration * 1000);
 
   // Se habilitado, curte o vídeo
   if (config.LIKES) {

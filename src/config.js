@@ -13,6 +13,9 @@ module.exports = {
   // Tempo (em ms) de espera entre uma view e outra
   VIEW_DELAY: parseInt(process.env.VIEW_DELAY || '5000', 10),
 
+  // Duração para lives (segundos)
+  LIVE_DURATION: parseInt(process.env.LIVE_DURATION || '60', 10),
+
   // Curtir o vídeo junto com a view (true/false)
   LIKES: process.env.LIKES !== 'false',
 
