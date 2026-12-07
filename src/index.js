@@ -95,6 +95,7 @@ async function simulateView(videoId, viewNumber) {
 
   const browser = await puppeteer.launch({
     headless: config.HEADLESS,
+    timeout: 120000,
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',
@@ -178,6 +179,7 @@ async function simulateView(videoId, viewNumber) {
 async function captureStats(videoId) {
   const browser = await puppeteer.launch({
     headless: config.HEADLESS,
+    timeout: 120000,
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',
