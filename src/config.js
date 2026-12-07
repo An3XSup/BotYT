@@ -9,6 +9,8 @@ module.exports = {
   VIDEO_ID: VIDEOS[0],
   TOTAL_VIEWS: parseInt(process.env.TOTAL_VIEWS || '10', 10),
   VIEW_DURATION: parseInt(process.env.VIEW_DURATION || '30', 10),
+  MIN_VIEW_DURATION: parseInt(process.env.MIN_VIEW_DURATION || '15', 10),
+  MAX_VIEW_DURATION: parseInt(process.env.MAX_VIEW_DURATION || '90', 10),
   VIEW_DELAY: parseInt(process.env.VIEW_DELAY || '5000', 10),
   LIVE_DURATION: parseInt(process.env.LIVE_DURATION || '60', 10),
   CONCURRENT_VIEWS: parseInt(process.env.CONCURRENT_VIEWS || '1', 10),

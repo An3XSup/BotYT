@@ -126,7 +126,7 @@ async function simulateView(videoId, viewNumber) {
     return !!(video && video.liveStreamingId);
   });
 
-  const duration = isLive ? config.LIVE_DURATION : config.VIEW_DURATION;
+  const duration = isLive ? config.LIVE_DURATION : Math.random() * (config.MAX_VIEW_DURATION - config.MIN_VIEW_DURATION) + config.MIN_VIEW_DURATION;
 
   console.log(`  -> Tipo: ${isLive ? '🔴 LIVE' : '📺 VÍDEO'}`);
 
@@ -158,7 +158,7 @@ async function simulateView(videoId, viewNumber) {
     const commented = await sendComment(page, text);
     if (commented) {
       console.log(`💬 Comentário enviado: "${text}"`);
-      await sleep(3000);
+      await sleep(2000 + Math.random() * 3000);
     }
   }
 

@@ -32,7 +32,7 @@ O bot precisa do **Node.js** (versão 18 ou superior).
 
 **Como verificar se instalou:**
 
-Abra o terminal (Prompt de Comando / PowerShell / Terminal) e digite:
+Abra o terminal e digite:
 
 ```bash
 node -v
@@ -44,19 +44,10 @@ Se aparecer algo como `v20.x.x`, está pronto. ✅
 
 ## Passo 2 — Baixar o projeto
 
-Faça o download deste repositório. Você pode usar o bot **directamente pelo GitHub** ou baixar o código.
-
 ### Opção A — Via Git (recomendado)
-
-Abra o terminal na pasta desejada e rode:
 
 ```bash
 git clone https://github.com/An3XSup/BotYT.git
-```
-
-Depois entre na pasta:
-
-```bash
 cd BotYT
 ```
 
@@ -70,8 +61,6 @@ cd BotYT
 
 ## Passo 3 — Abrir o terminal na pasta do projeto
 
-No terminal, navegue até a pasta do projeto:
-
 ```bash
 cd BotYT
 ```
@@ -79,8 +68,6 @@ cd BotYT
 ---
 
 ## Passo 4 — Instalar as dependências
-
-No terminal, dentro da pasta do projeto, rode:
 
 ```bash
 npm install
@@ -102,17 +89,19 @@ copy .env.example .env
 
 (Se estiver no Linux/Mac, use: `cp .env.example .env`)
 
-2. Agora abra o arquivo `.env` com algum editor de texto (Bloco de Notas, VS Code, etc.)
+2. Abra o arquivo `.env` com algum editor de texto.
 
-3. Ele vai ter estas linhas:
+3. Exemplo de arquivo pronto:
 
 ```env
 VIDEOS=SEU_VIDEO_ID_AQUI
-TOTAL_VIEWS=10
+TOTAL_VIEWS=50
 VIEW_DURATION=30
+MIN_VIEW_DURATION=15
+MAX_VIEW_DURATION=90
 VIEW_DELAY=5000
 LIVE_DURATION=60
-CONCURRENT_VIEWS=1
+CONCURRENT_VIEWS=50
 LIKES=true
 COMMENTS=true
 COMMENT_TEXTS=Que vídeo incrível! 🔥,Muito bem feito! 👍,Amei! 🔥🔥🔥,Excelente conteúdo!
@@ -122,35 +111,21 @@ HEADLESS=true
 
 4. Ajuste para os seus desejado:
 
-| Variável       | O que faz                                      | Exemplo                          | Recomendado para iniciante |
-| -------------- | ---------------------------------------------- | -------------------------------- | -------------------------- |
-| `VIDEOS`       | Lista de vídeos/lives (separados por vírgula) | `SEU_VIDEO_ID_AQUI`            | **Coloque o ID do seu vídeo** |
-| `TOTAL_VIEWS`  | Quantas views simular                         | `10`                             | Comece com `5` ou `10`     |
-| `VIEW_DURATION`| Segundos que o "viewer" assiste               | `30`                             | `15` a `60`                |
-| `VIEW_DELAY`   | Pausa entre views (em ms)                     | `5000`                           | `3000` a `10000`           |
-| `LIVE_DURATION`| Duração para lives (segundos)               | `60`                             | `30` a `90`                |
-| `CONCURRENT_VIEWS` | Quantos viewers rodar ao mesmo tempo | `1`                             | `5` a `50`                 |
-| `LIKES`        | Curtir junto com a view?                    | `true`                           | `true`                     |
-| `COMMENTS`     | Comentar junto com a view?                  | `true`                           | `true`                     |
-| `COMMENT_TEXTS`| Textos de comentário (separados por vírgula) | `Que vídeo incrível! 🔥,...`     | Deixe o padrão ou crie o seu |
-| `REPORT`       | Gerar relatório antes/depois?            | `true`                           | `true`                     |
-| `HEADLESS`     | `true` = sem tela \| `false` = abre o Chrome | `true`                           | `true`                     |
-
-Exemplo de arquivo pronto para uso:
-
-```env
-VIDEOS=SEU_VIDEO_ID_AQUI
-TOTAL_VIEWS=10
-VIEW_DURATION=30
-VIEW_DELAY=5000
-LIVE_DURATION=60
-CONCURRENT_VIEWS=1
-LIKES=true
-COMMENTS=true
-COMMENT_TEXTS=Que vídeo incrível! 🔥,Muito bem feito! 👍,Amei! 🔥🔥🔥,Excelente conteúdo!
-REPORT=true
-HEADLESS=true
-```
+| Variável         | O que faz                                      | Exemplo                          | Recomendado para iniciante |
+| ---------------- | ---------------------------------------------- | -------------------------------- | -------------------------- |
+| `VIDEOS`         | Lista de vídeos/lives (separados por vírgula) | `SEU_VIDEO_ID_AQUI`            | **Coloque o ID do seu vídeo** |
+| `TOTAL_VIEWS`    | Quantas views simular                         | `50`                             | Comece com `5` ou `10`     |
+| `VIEW_DURATION`  | Duração padrão de visualização                | `30`                             | `15` a `60`                |
+| `MIN_VIEW_DURATION` | Duração mínima de visualização            | `15`                             | `10` a `30`                |
+| `MAX_VIEW_DURATION` | Duração máxima de visualização            | `90`                             | `60` a `120`               |
+| `VIEW_DELAY`     | Pausa entre views (em ms)                     | `5000`                           | `3000` a `10000`           |
+| `LIVE_DURATION`  | Duração para lives (segundos)                | `60`                             | `30` a `90`                |
+| `CONCURRENT_VIEWS` | Quantos viewers rodar ao mesmo tempo      | `1`                             | `5` a `50`                 |
+| `LIKES`          | Curtir junto com a view?                    | `true`                           | `true`                     |
+| `COMMENTS`       | Comentar junto com a view?                  | `true`                           | `true`                     |
+| `COMMENT_TEXTS`  | Textos de comentário (separados por vírgula) | `Que vídeo incrível! 🔥,...`     | Deixe o padrão ou crie o seu |
+| `REPORT`         | Gerar relatório antes/depois?                | `true`                           | `true`                     |
+| `HEADLESS`       | `true` = sem tela \| `false` = abre o Chrome | `true`                           | `true`                     |
 
 ---
 
@@ -171,27 +146,15 @@ Passo a passo:
 1. Abra o YouTube e vá até o vídeo desejado
 2. Olhe a URL no navegador
 3. Copie a parte que vem depois de `v=` (a chave `v=`)
-4. Cole no arquivo `.env` na linha `VIDEO_ID=`
+4. Cole no arquivo `.env` na linha `VIDEOS=`
 
 ---
 
 ## Passo 7 — Rodar o bot
 
-No terminal, dentro da pasta do projeto, rode:
-
 ```bash
 npm start
 ```
-
-Pronto! O bot vai:
-
-1. Abrir o Chrome (via Puppeteer);
-2. Acessar o vídeo no YouTube;
-3. Dar play no vídeo;
-4. Esperar o tempo de `VIEW_DURATION`;
-5. Curtir (se `LIKES=true`);
-6. Comentar (se `COMMENTS=true`);
-7. Fechar e simular a próxima view.
 
 ---
 
@@ -201,26 +164,20 @@ No terminal você verá logs como:
 
 ```
 🤖 YouTube Views Bot iniciado!
-Vídeo alvo: https://www.youtube.com/watch?v=SEU_VIDEO_ID
-Views a simular: 10
-Duração por view: 30s
-Curtidas: sim
-Comentários: sim
-Headless: true
 
-Iniciando view 1/10...
+🎯 Vídeo alvo: https://www.youtube.com/watch?v=SEU_VIDEO_ID
 
-  -> Iniciando view...
+Iniciando view 1/50...
+
+  -> Iniciando view 1/50...
+  -> Tipo: 📺 VÍDEO
 
 👍 Like enviado!
 💬 Comentário enviado: "Que vídeo incrível! 🔥"
 ✅ View 1 concluída!
+
 ...
-```
 
-Quando terminar, aparecerá o relatório e a mensagem final:
-
-```
 📊 RELATÓRIO:
 
 📌 ANTES do bot:
@@ -239,9 +196,9 @@ Quando terminar, aparecerá o relatório e a mensagem final:
   Comentários: +3
 
 🤖 AÇÕES REALIZADAS PELO BOT:
-  Views simuladas: 10
-  Likes enviados: 10
-  Comentários enviados: 10
+  Views simuladas: 50
+  Likes enviados: 50
+  Comentários enviados: 50
 
 🎉 Bot finalizado!
 ```
@@ -257,7 +214,6 @@ Quando terminar, aparecerá o relatório e a mensagem final:
 | Views não contam | Altere `HEADLESS=false` no `.env` e rode novamente |
 | Vídeo bloqueado no Brasil | Teste com vídeos internacionais |
 | Bot não anda rápido | Diminua `VIEW_DELAY` |
-| Relatório não mostra números | Verifique se o `REPORT=true` e se o YouTube carregou as estatísticas corretamente |
 
 ---
 
@@ -266,19 +222,12 @@ Quando terminar, aparecerá o relatório e a mensagem final:
 1. O bot abre uma instância do Chrome via **Puppeteer**;
 2. Para cada vídeo da lista `VIDEOS`, navega até a página de watch do vídeo;
 3. Dá play no vídeo (muted para respeitar autoplay);
-4. Detecta se o vídeo é uma live (via `liveStreamingId`) e espera o tempo definido (`LIVE_DURATION` para lives ou `VIEW_DURATION` para vídeos);
+4. Detecta se o vídeo é uma live (via `liveStreamingId`) e espera o tempo definido (`LIVE_DURATION` para lives ou uma duração aleatória entre `MIN_VIEW_DURATION` e `MAX_VIEW_DURATION` para vídeos);
 5. Clica no botão de curtida (se habilitado);
 6. Publica um comentário (se habilitado);
 7. Fecha o browser e simula a próxima view;
-
-Se `CONCURRENT_VIEWS` for maior que 1, o bot executa várias views em **paralelo**.
-
-Se o relatório estiver habilitado (`REPORT=true`), o bot ainda:
-
-8. Captura as estatísticas do vídeo (**antes**);
-9. Executa as ações;
-10. Captura as estatísticas do vídeo (**depois**);
-11. Mostra o **relatório** com os ganhos.
+8. Se `CONCURRENT_VIEWS` for maior que 1, o bot executa várias views em **paralelo**;
+9. Se o `REPORT` estiver habilitado, o bot captura as estatísticas antes/depois e mostra o relatório com os ganhos.
 
 ---
 
@@ -299,6 +248,7 @@ BotYT/
 ├── package.json
 ├── .env.example
 ├── .gitignore
+├── start-live.bat
 └── src/
     ├── index.js
     └── config.js
