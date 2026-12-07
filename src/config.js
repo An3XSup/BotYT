@@ -16,6 +16,9 @@ module.exports = {
   // Duração para lives (segundos)
   LIVE_DURATION: parseInt(process.env.LIVE_DURATION || '60', 10),
 
+  // Número de viewers simultâneos
+  CONCURRENT_VIEWS: parseInt(process.env.CONCURRENT_VIEWS || '1', 10),
+
   // Curtir o vídeo junto com a view (true/false)
   LIKES: process.env.LIKES !== 'false',
 

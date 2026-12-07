@@ -91,8 +91,8 @@ async function sendComment(page, text) {
  * Simula uma única viewer assistindo o vídeo no YouTube.
  * Abre uma instância do Chrome, dá play, espera, curte e comenta (opcional) e fecha.
  */
-async function simulateView() {
-  console.log(`  -> Iniciando view...`);
+async function simulateView(viewNumber) {
+  console.log(`  -> Iniciando view ${viewNumber}/${config.TOTAL_VIEWS}...`);
 
   const browser = await puppeteer.launch({
     headless: config.HEADLESS,
@@ -160,6 +160,7 @@ async function simulateView() {
   }
 
   await browser.close();
+  console.log(`✅ View ${viewNumber} concluída!`);
 }
 
 /**
@@ -273,13 +274,26 @@ function printReport(before, after) {
   // Captura estatísticas antes de começar (se habilitado)
   const before = config.REPORT ? await captureStats() : null;
 
-  for (let i = 1; i <= config.TOTAL_VIEWS; i++) {
-    console.log(`\nIniciando view ${i}/${config.TOTAL_VIEWS}...`);
-    await simulateView();
-    console.log(`✅ View ${i} concluída!`);
+  // Divide as views em grupos de viewers simultâneos
+  const groups = [];
+  if (config.CONCURRENT_VIEWS > 1) {
+    for (let i = 0; i < config.TOTAL_VIEWS; i += config.CONCURRENT_VIEWS) {
+      const group = [];
+      for (let j = 0; j < config.CONCURRENT_VIEWS && i + j < config.TOTAL_VIEWS; j++) {
+        group.push(i + j);
+      }
+      groups.push(group);
+    }
+  } else {
+    groups.push(Array.from({ length: config.TOTAL_VIEWS }, (_, i) => i));
+  }
 
-    // Aguarda antes de simular a próxima view
-    if (i < config.TOTAL_VIEWS) {
+  for (const group of groups) {
+    const tasks = group.map((i) => simulateView(i + 1));
+    await Promise.all(tasks);
+
+    // Aguarda antes de iniciar o próximo grupo
+    if (group !== groups[groups.length - 1]) {
       await sleep(config.VIEW_DELAY);
     }
   }

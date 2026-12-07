@@ -112,6 +112,7 @@ TOTAL_VIEWS=10
 VIEW_DURATION=30
 VIEW_DELAY=5000
 LIVE_DURATION=60
+CONCURRENT_VIEWS=1
 LIKES=true
 COMMENTS=true
 COMMENT_TEXTS=Que vídeo incrível! 🔥,Muito bem feito! 👍,Amei! 🔥🔥🔥,Excelente conteúdo!
@@ -128,6 +129,7 @@ HEADLESS=true
 | `VIEW_DURATION`| Segundos que o "viewer" assiste               | `30`                             | `15` a `60`                |
 | `VIEW_DELAY`   | Pausa entre views (em ms)                     | `5000`                           | `3000` a `10000`           |
 | `LIVE_DURATION`| Duração para lives (segundos)               | `60`                             | `30` a `90`                |
+| `CONCURRENT_VIEWS` | Quantos viewers rodar ao mesmo tempo | `1`                             | `5` a `50`                 |
 | `LIKES`        | Curtir junto com a view?                    | `true`                           | `true`                     |
 | `COMMENTS`     | Comentar junto com a view?                  | `true`                           | `true`                     |
 | `COMMENT_TEXTS`| Textos de comentário (separados por vírgula) | `Que vídeo incrível! 🔥,...`     | Deixe o padrão ou crie o seu |
@@ -142,6 +144,7 @@ TOTAL_VIEWS=10
 VIEW_DURATION=30
 VIEW_DELAY=5000
 LIVE_DURATION=60
+CONCURRENT_VIEWS=1
 LIKES=true
 COMMENTS=true
 COMMENT_TEXTS=Que vídeo incrível! 🔥,Muito bem feito! 👍,Amei! 🔥🔥🔥,Excelente conteúdo!
@@ -267,6 +270,8 @@ Quando terminar, aparecerá o relatório e a mensagem final:
 5. Clica no botão de curtida (se habilitado);
 6. Publica um comentário (se habilitado);
 7. Fecha o browser e simula a próxima view;
+
+Se `CONCURRENT_VIEWS` for maior que 1, o bot executa várias views em **paralelo**.
 
 Se o relatório estiver habilitado (`REPORT=true`), o bot ainda:
 
