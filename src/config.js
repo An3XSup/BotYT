@@ -13,6 +13,9 @@ module.exports = {
   // Tempo (em ms) de espera entre uma view e outra
   VIEW_DELAY: parseInt(process.env.VIEW_DELAY || '5000', 10),
 
-  // true = sem interface gráfica | false = abre o Chrome visível
+  // Curtir o vídeo junto com a view (true/false)
+  LIKES: process.env.LIKES !== 'false',
+
+  // Rodar sem interface gráfica (true) ou com o Chrome aberto (false)
   HEADLESS: process.env.HEADLESS !== 'false',
 };

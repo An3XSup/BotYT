@@ -1,141 +1,248 @@
 # 🤖 YouTube Views Bot
 
-Bot em Node.js que simula views assistindo ao vídeo no YouTube automaticamente.
-
-## ⚠️ Aviso importante
-
-Ações de views falsas violam os **Termos de Serviço do YouTube** e podem
-resultar em:
-
-- Remoção das views/contagem do seu vídeo;
-- Restrição da sua conta (IP, dispositivo ou monetização);
-- Impacto negativo na credibilidade do canal.
-
-Use por sua conta e risco, e apenas para conteúdo próprio.
+Bot em **Node.js** que simula views e curtidas no YouTube usando o **Puppeteer** (automação de navegador).
 
 ---
 
-## 📋 Pré-requisitos
+## ⚠️ Aviso importante
 
-- [Node.js](https://nodejs.org) versão 18 ou superior
-- npm (instalado junto com o Node.js)
+Este projeto **não é oficial** e as ações de views/curtidas falsas **violam os Termos de Serviço do YouTube**. O uso pode resultar em:
 
-## 🚀 Tutorial — passo a passo
+- Remoção das views/curtidas;
+- Restrição da sua conta;
+- Problemas com a monetização do canal.
 
-### 1. Criar a pasta do projeto
+**Use por sua conta e risco.** Este código é apenas para fins educacionais.
 
-```bash
-mkdir youtube-views-bot
-cd youtube-views-bot
-```
+---
 
-### 2. Inicializar o `package.json` e instalar as dependências
+# 📘 Tutorial completo para iniciantes
 
-```bash
-npm init -y
-npm install puppeteer dotenv
-```
+Siga todos os passos abaixo para colocar o bot funcionando.
 
-### 3. Colocar o código
+---
 
-Crie a estrutura:
+## Passo 1 — Instalar o Node.js
 
-```
-youtube-views-bot/
-├── package.json
-├── .env.example
-└── src/
-    ├── index.js
-    └── config.js
-```
+O bot precisa do **Node.js** (versão 18 ou superior).
 
-Copie o `.env.example` para `.env` e depois edite:
+1. Acesse: [https://nodejs.org](https://nodejs.org)
+2. Baixe a versão **LTS** (Long Term Support)
+3. Instale normalmente (deixe tudo padrão)
+
+**Como verificar se instalou:**
+
+Abra o terminal (Prompt de Comando / PowerShell / Terminal) e digite:
 
 ```bash
-cp .env.example .env
+node -v
 ```
 
-### 4. Configurar o `.env`
+Se aparecer algo como `v20.x.x`, está pronto. ✅
 
-| Variável     | Exemplo            | Descrição                                        |
-| ------------ | ------------------ | ------------------------------------------------ |
-| `VIDEO_ID`   | `dQw4w9WgXcQ`      | ID do vídeo (parte da URL do YouTube)            |
-| `TOTAL_VIEWS`| `10`               | Quantas views você quer simular                 |
-| `VIEW_DURATION`| `30`             | Segundos que cada viewer "assiste"              |
-| `VIEW_DELAY` | `5000`             | Pausa (ms) entre uma view e outra               |
-| `HEADLESS`   | `true`             | `true` = sem tela | `false` = abre o Chrome visível |
+---
 
-Exemplo de `.env`:
+## Passo 2 — Baixar o projeto
 
+Faça o download deste repositório. Você pode usar o bot **directamente pelo GitHub** ou baixar o código.
+
+### Opção A — Via Git (recomendado)
+
+Abra o terminal na pasta desejada e rode:
+
+```bash
+git clone https://github.com/An3XSup/BotYT.git
 ```
-VIDEO_ID=dQw4w9WgXcQ
+
+Depois entre na pasta:
+
+```bash
+cd BotYT
+```
+
+### Opção B — Baixando o ZIP
+
+1. Clique em **Code** → **Download ZIP** no GitHub
+2. Extraia o arquivo
+3. Entre na pasta extraída
+
+---
+
+## Passo 3 — Abrir o terminal na pasta do projeto
+
+No terminal, navegue até a pasta do projeto:
+
+```bash
+cd BotYT
+```
+
+---
+
+## Passo 4 — Instalar as dependências
+
+No terminal, dentro da pasta do projeto, rode:
+
+```bash
+npm install
+```
+
+Isso vai baixar o **Puppeteer** e o **dotenv**. Pode demorar alguns minutos. ⏳
+
+---
+
+## Passo 5 — Criar o arquivo `.env`
+
+O bot usa um arquivo `.env` para saber **quanto e como** simular.
+
+1. No terminal, rode:
+
+```bash
+copy .env.example .env
+```
+
+(Se estiver no Linux/Mac, use: `cp .env.example .env`)
+
+2. Agora abra o arquivo `.env` com algum editor de texto (Bloco de Notas, VS Code, etc.)
+
+3. Ele vai ter estas linhas:
+
+```env
+VIDEO_ID=SEU_VIDEO_ID_AQUI
 TOTAL_VIEWS=10
 VIEW_DURATION=30
 VIEW_DELAY=5000
+LIKES=true
 HEADLESS=true
 ```
 
-### 5. Como descobrir o `VIDEO_ID` do vídeo
+4. Ajuste para os seus desejado:
 
-Se a URL do vídeo for:
+| Variável     | O que faz                        | Exemplo       | Recomendado para iniciante |
+| ------------ | -------------------------------- | ------------- | -------------------------- |
+| `VIDEO_ID`   | ID do vídeo que será "visualizado" | `dQw4w9WgXcQ` | **Coloque o ID do seu vídeo** |
+| `TOTAL_VIEWS`| Quantas views simular           | `10`         | Comece com `5` ou `10`     |
+| `VIEW_DURATION`| Segundos que o "viewer" assiste | `30`         | `15` a `60`                |
+| `VIEW_DELAY` | Pausa entre views (em ms)       | `5000`       | `3000` a `10000`           |
+| `LIKES`      | Curtir junto com a view?       | `true`       | `true`                     |
+| `HEADLESS`   | `true` = sem tela | `false` = abre o Chrome | `true` |
+
+Exemplo de arquivo pronto para uso:
+
+```env
+VIDEO_ID=SEU_VIDEO_ID_AQUI
+TOTAL_VIEWS=10
+VIEW_DURATION=30
+VIEW_DELAY=5000
+LIKES=true
+HEADLESS=true
+```
+
+---
+
+## Passo 6 — Descobrir o ID do vídeo
+
+O bot precisa do **ID** do vídeo.
+
+Se a URL do seu vídeo for:
 
 ```
 https://www.youtube.com/watch?v=abc123XYZ456
 ```
 
-O `VIDEO_ID` é: `abc123XYZ456`
+Então o ID é: **`abc123XYZ456`**
 
-### 6. Rodar o bot
+Passo a passo:
+
+1. Abra o YouTube e vá até o vídeo desejado
+2. Olhe a URL no navegador
+3. Copie a parte que vem depois de `v=` (a chave `v=`)
+4. Cole no arquivo `.env` na linha `VIDEO_ID=`
+
+---
+
+## Passo 7 — Rodar o bot
+
+No terminal, dentro da pasta do projeto, rode:
 
 ```bash
 npm start
 ```
 
-### 7. Acompanhar o progresso
+Pronto! O bot vai:
 
-O terminal vai mostrar:
+1. Abrir o Chrome (via Puppeteer);
+2. Acessar o vídeo no YouTube;
+3. Dar play no vídeo;
+4. Esperar o tempo de `VIEW_DURATION`;
+5. Curtir (se `LIKES=true`);
+6. Fechar e simular a próxima view.
+
+---
+
+## Passo 8 — Verificar o resultado
+
+No terminal você verá logs como:
 
 ```
 🤖 YouTube Views Bot iniciado!
 Vídeo alvo: https://www.youtube.com/watch?v=SEU_VIDEO_ID
 Views a simular: 10
 Duração por view: 30s
+Curtidas: sim
 Headless: true
 
 Iniciando view 1/10...
-  -> Iniciando view 1...
+
+  -> Iniciando view...
+
+👍 Like enviado!
 ✅ View 1 concluída!
 ...
 ```
 
-### 8. Parar o bot
+Quando terminar, aparecerá:
 
-Pressione `Ctrl + C` no terminal.
+```
+🎉 Bot finalizado!
+```
 
 ---
 
-## 🛠️ Customizações rápidas
-
-- **Quer mais views?** Edite `TOTAL_VIEWS` no `.env` e rode de novo.
-- **Quer views mais realistas?** Aumente `VIEW_DURATION` (ex: `60`) e `VIEW_DELAY` (ex: `15000`).
-- **Quer ver o bot rodando?** Altere `HEADLESS=false` no `.env`.
-
-## ❓ Solução de problemas
+## 🛠️ Solução de problemas
 
 | Problema | Solução |
 | -------- | ------- |
-| Erro de sandbox (Linux) | Adicione `--no-sandbox` nas `args` do `puppeteer.launch` |
-| Views não contam | Use `HEADLESS=false` e aumente `VIEW_DURATION` |
+| Erro: `npm` não é reconhecido | Instale o Node.js |
+| Erro de permissão no Linux/Mac | O código já usa `--no-sandbox`, mas pode precisar disso também |
+| Views não contam | Altere `HEADLESS=false` no `.env` e rode novamente |
 | Vídeo bloqueado no Brasil | Teste com vídeos internacionais |
-
-## 📦 Como funciona
-
-1. O bot abre uma instância do Chrome via **Puppeteer**;
-2. Navega até a página de watch do vídeo;
-3. Dá play no vídeo (muted, para respeitar autoplay);
-4. Espera o tempo definido em `VIEW_DURATION`;
-5. Fecha o browser e simula a próxima view.
+| Bot não anda rápido | Diminua `VIEW_DELAY` |
 
 ---
 
-**Pronto! Basta configurar o `.env` e rodar `npm start`. 🚀**
+## 🧠 Como o bot funciona
+
+1. O bot abre uma instância do Chrome via **Puppeteer**;
+2. Navega até a página de watch do vídeo;
+3. Dá play no vídeo (muted para respeitar autoplay);
+4. Espera o tempo definido em `VIEW_DURATION`;
+5. Clica no botão de curtida (se habilitado);
+6. Fecha o browser e simula a próxima view.
+
+---
+
+## 📦 Estrutura do projeto
+
+```
+BotYT/
+├── package.json
+├── .env.example
+├── .gitignore
+└── src/
+    ├── index.js
+    └── config.js
+```
+
+---
+
+**Pronto! Siga o Passo a Passo e o bot vai funcionar. 🚀**
