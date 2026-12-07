@@ -7,6 +7,9 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+let likesSent = 0;
+let commentsSent = 0;
+
 /**
  * Clica no botão de curtida do YouTube.
  * Retorna true se o like foi enviado com sucesso.
@@ -30,6 +33,8 @@ async function sendLike(page) {
     }
     return false;
   });
+
+  if (clicked) likesSent++;
   return clicked;
 }
 
@@ -38,7 +43,6 @@ async function sendLike(page) {
  * Retorna true se o comentário foi publicado.
  */
 async function sendComment(page, text) {
-  // Preenche o campo de comentário
   const filled = await page.evaluate((txt) => {
     const textarea = document.querySelector('textarea') || document.querySelector('[contenteditable="true"]');
     if (!textarea) return false;
@@ -50,7 +54,6 @@ async function sendComment(page, text) {
   }, text);
 
   if (!filled) {
-    // Fallback: digita o texto manualmente no textarea visível
     const handles = await page.$$('textarea');
     for (const handle of handles) {
       try {
@@ -62,10 +65,8 @@ async function sendComment(page, text) {
     }
   }
 
-  // Aguarda um pouco para o React atualizar o estado do campo
   await sleep(1000);
 
-  // Clica no botão "Publicar"
   const published = await page.evaluate(() => {
     const btns = Array.from(document.querySelectorAll('button'));
     const pub = btns.find((b) =>
@@ -79,10 +80,10 @@ async function sendComment(page, text) {
   });
 
   if (!published) {
-    // Fallback: pressiona Enter
     await page.keyboard.press('Enter');
   }
 
+  if (published) commentsSent++;
   return published;
 }
 
@@ -151,6 +152,104 @@ async function simulateView() {
   await browser.close();
 }
 
+/**
+ * Captura as estatísticas atuais do vídeo (views, curtidas, comentários).
+ * Retorna um objeto com textos descrevendo cada métrica.
+ */
+async function captureStats() {
+  const browser = await puppeteer.launch({
+    headless: config.HEADLESS,
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--mute-audio',
+    ],
+  });
+
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1366, height: 768 });
+
+  await page.goto(VIDEO_URL, {
+    waitUntil: 'domcontentloaded',
+    timeout: 60000,
+  });
+
+  // Aguarda o carregamento da página para capturar as estatísticas
+  await page.waitForTimeout(5000);
+
+  const stats = await page.evaluate(() => {
+    const q = (sel) => document.querySelector(sel);
+    const txt = (el) => (el ? (el.innerText || el.textContent || '').trim() : null);
+
+    return {
+      views: txt(q('#viewCountText')) || txt(q('#viewCount')) || null,
+      likes: txt(q('#likeCount')) || txt(q('[aria-label*="Curtidas"]')) || null,
+      comments: txt(q('#commentCount')) || txt(q('[aria-label*="Comentarios"]')) || null,
+    };
+  });
+
+  await browser.close();
+
+  return stats;
+}
+
+/**
+ * Converte texto de número para número puro (remove tudo que não é dígito).
+ */
+function parseNum(value) {
+  if (value === null || value === undefined) return null;
+  const match = String(value).match(/[\d.]+/);
+  if (!match) return null;
+  const num = parseFloat(match[0]);
+  return isNaN(num) ? null : num;
+}
+
+/**
+ * Formata número para exibição no padrão pt-BR.
+ */
+function formatNum(num) {
+  if (num === null || num === undefined) return '—';
+  return num.toLocaleString('pt-BR');
+}
+
+/**
+ * Imprime o relatório final.
+ */
+function printReport(before, after) {
+  console.log('\n📊 RELATÓRIO:');
+
+  if (before) {
+    console.log('\n📌 ANTES do bot:');
+    console.log(`  Views: ${formatNum(parseNum(before.views))}`);
+    console.log(`  Curtidas: ${formatNum(parseNum(before.likes))}`);
+    console.log(`  Comentários: ${formatNum(parseNum(before.comments))}`);
+  }
+
+  if (after) {
+    console.log('\n📈 DEPOIS do bot:');
+    console.log(`  Views: ${formatNum(parseNum(after.views))}`);
+    console.log(`  Curtidas: ${formatNum(parseNum(after.likes))}`);
+    console.log(`  Comentários: ${formatNum(parseNum(after.comments))}`);
+
+    if (before) {
+      const deltaViews = parseNum(after.views) - parseNum(before.views);
+      const deltaLikes = parseNum(after.likes) - parseNum(before.likes);
+      const deltaComments = parseNum(after.comments) - parseNum(before.comments);
+
+      console.log('\n💹 GANHOS:');
+      console.log(`  Views: ${deltaViews !== null ? (deltaViews >= 0 ? '+' : '') + formatNum(deltaViews) : '—'}`);
+      console.log(`  Curtidas: ${deltaLikes !== null ? (deltaLikes >= 0 ? '+' : '') + formatNum(deltaLikes) : '—'}`);
+      console.log(`  Comentários: ${deltaComments !== null ? (deltaComments >= 0 ? '+' : '') + formatNum(deltaComments) : '—'}`);
+    }
+  }
+
+  console.log('\n🤖 AÇÕES REALIZADAS PELO BOT:');
+  console.log(`  Views simuladas: ${config.TOTAL_VIEWS}`);
+  console.log(`  Likes enviados: ${likesSent}`);
+  console.log(`  Comentários enviados: ${commentsSent}`);
+}
+
 (async () => {
   console.log('🤖 YouTube Views Bot iniciado!');
   console.log(`Vídeo alvo: ${VIDEO_URL}`);
@@ -159,6 +258,10 @@ async function simulateView() {
   console.log(`Curtidas: ${config.LIKES ? 'sim' : 'não'}`);
   console.log(`Comentários: ${config.COMMENTS ? 'sim' : 'não'}`);
   console.log(`Headless: ${config.HEADLESS}`);
+  console.log(`Relatório: ${config.REPORT ? 'sim' : 'não'}`);
+
+  // Captura estatísticas antes de começar (se habilitado)
+  const before = config.REPORT ? await captureStats() : null;
 
   for (let i = 1; i <= config.TOTAL_VIEWS; i++) {
     console.log(`\nIniciando view ${i}/${config.TOTAL_VIEWS}...`);
@@ -170,6 +273,11 @@ async function simulateView() {
       await sleep(config.VIEW_DELAY);
     }
   }
+
+  // Captura estatísticas depois (se habilitado)
+  const after = config.REPORT ? await captureStats() : null;
+
+  printReport(before, after);
 
   console.log('\n🎉 Bot finalizado!');
   process.exit(0);

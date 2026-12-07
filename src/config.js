@@ -22,6 +22,9 @@ module.exports = {
   // Lista de textos de comentário (separados por vírgula)
   COMMENT_TEXTS: (process.env.COMMENT_TEXTS || 'Que vídeo incrível! 🔥,Muito bem feito! 👍,Amei! 🔥🔥🔥,Excelente conteúdo!').split(',').map((t) => t.trim()).filter(Boolean),
 
+  // Gerar relatório antes/depois (true/false)
+  REPORT: process.env.REPORT !== 'false',
+
   // Rodar sem interface gráfica (true) ou com o Chrome aberto (false)
   HEADLESS: process.env.HEADLESS !== 'false',
 };

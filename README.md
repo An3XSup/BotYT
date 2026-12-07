@@ -114,6 +114,7 @@ VIEW_DELAY=5000
 LIKES=true
 COMMENTS=true
 COMMENT_TEXTS=Que vídeo incrível! 🔥,Muito bem feito! 👍,Amei! 🔥🔥🔥,Excelente conteúdo!
+REPORT=true
 HEADLESS=true
 ```
 
@@ -128,6 +129,7 @@ HEADLESS=true
 | `LIKES`        | Curtir junto com a view?                    | `true`                           | `true`                     |
 | `COMMENTS`     | Comentar junto com a view?                  | `true`                           | `true`                     |
 | `COMMENT_TEXTS`| Textos de comentário (separados por vírgula) | `Que vídeo incrível! 🔥,...`     | Deixe o padrão ou crie o seu |
+| `REPORT`       | Gerar relatório antes/depois?            | `true`                           | `true`                     |
 | `HEADLESS`     | `true` = sem tela \| `false` = abre o Chrome | `true`                           | `true`                     |
 
 Exemplo de arquivo pronto para uso:
@@ -140,6 +142,7 @@ VIEW_DELAY=5000
 LIKES=true
 COMMENTS=true
 COMMENT_TEXTS=Que vídeo incrível! 🔥,Muito bem feito! 👍,Amei! 🔥🔥🔥,Excelente conteúdo!
+REPORT=true
 HEADLESS=true
 ```
 
@@ -209,9 +212,31 @@ Iniciando view 1/10...
 ...
 ```
 
-Quando terminar, aparecerá:
+Quando terminar, aparecerá o relatório e a mensagem final:
 
 ```
+📊 RELATÓRIO:
+
+📌 ANTES do bot:
+  Views: 1.234
+  Curtidas: 56
+  Comentários: 12
+
+📈 DEPOIS do bot:
+  Views: 1.245
+  Curtidas: 65
+  Comentários: 15
+
+💹 GANHOS:
+  Views: +11
+  Curtidas: +9
+  Comentários: +3
+
+🤖 AÇÕES REALIZADAS PELO BOT:
+  Views simuladas: 10
+  Likes enviados: 10
+  Comentários enviados: 10
+
 🎉 Bot finalizado!
 ```
 
@@ -226,6 +251,7 @@ Quando terminar, aparecerá:
 | Views não contam | Altere `HEADLESS=false` no `.env` e rode novamente |
 | Vídeo bloqueado no Brasil | Teste com vídeos internacionais |
 | Bot não anda rápido | Diminua `VIEW_DELAY` |
+| Relatório não mostra números | Verifique se o `REPORT=true` e se o YouTube carregou as estatísticas corretamente |
 
 ---
 
@@ -237,7 +263,14 @@ Quando terminar, aparecerá:
 4. Espera o tempo definido em `VIEW_DURATION`;
 5. Clica no botão de curtida (se habilitado);
 6. Publica um comentário (se habilitado);
-7. Fecha o browser e simula a próxima view.
+7. Fecha o browser e simula a próxima view;
+
+Se o relatório estiver habilitado (`REPORT=true`), o bot ainda:
+
+8. Captura as estatísticas do vídeo (**antes**);
+9. Executa as ações;
+10. Captura as estatísticas do vídeo (**depois**);
+11. Mostra o **relatório** com os ganhos.
 
 ---
 
