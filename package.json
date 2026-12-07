@@ -2,13 +2,15 @@
   "name": "youtube-views-bot",
   "version": "1.0.0",
   "description": "Bot simples para simular views no YouTube",
-  "main": "src/index.js",
+  "main": "main.js",
   "scripts": {
     "start": "node src/index.js",
+    "start:panel": "electron .",
     "check": "node --check src/config.js && node --check src/index.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
+    "electron": "^31.0.0",
     "puppeteer": "^23.11.1"
   }
 }
