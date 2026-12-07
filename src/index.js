@@ -1,7 +1,9 @@
 const puppeteer = require('puppeteer');
 const config = require('./config');
 
-const VIDEO_URL = `https://www.youtube.com/watch?v=${config.VIDEO_ID}`;
+function urlFor(videoId) {
+  return `https://www.youtube.com/watch?v=${videoId}`;
+}
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -91,7 +93,8 @@ async function sendComment(page, text) {
  * Simula uma única viewer assistindo o vídeo no YouTube.
  * Abre uma instância do Chrome, dá play, espera, curte e comenta (opcional) e fecha.
  */
-async function simulateView(viewNumber) {
+async function simulateView(videoId, viewNumber) {
+  const VIDEO_URL = urlFor(videoId);
   console.log(`  -> Iniciando view ${viewNumber}/${config.TOTAL_VIEWS}...`);
 
   const browser = await puppeteer.launch({
@@ -167,7 +170,7 @@ async function simulateView(viewNumber) {
  * Captura as estatísticas atuais do vídeo (views, curtidas, comentários).
  * Retorna um objeto com textos descrevendo cada métrica.
  */
-async function captureStats() {
+async function captureStats(videoId) {
   const browser = await puppeteer.launch({
     headless: config.HEADLESS,
     args: [
@@ -181,7 +184,7 @@ async function captureStats() {
   const page = await browser.newPage();
   await page.setViewport({ width: 1366, height: 768 });
 
-  await page.goto(VIDEO_URL, {
+  await page.goto(urlFor(videoId), {
     waitUntil: 'domcontentloaded',
     timeout: 60000,
   });
@@ -261,18 +264,14 @@ function printReport(before, after) {
   console.log(`  Comentários enviados: ${commentsSent}`);
 }
 
-(async () => {
-  console.log('🤖 YouTube Views Bot iniciado!');
-  console.log(`Vídeo alvo: ${VIDEO_URL}`);
-  console.log(`Views a simular: ${config.TOTAL_VIEWS}`);
-  console.log(`Duração por view: ${config.VIEW_DURATION}s`);
-  console.log(`Curtidas: ${config.LIKES ? 'sim' : 'não'}`);
-  console.log(`Comentários: ${config.COMMENTS ? 'sim' : 'não'}`);
-  console.log(`Headless: ${config.HEADLESS}`);
-  console.log(`Relatório: ${config.REPORT ? 'sim' : 'não'}`);
+/**
+ * Executa o bot para um vídeo específico.
+ */
+async function runVideo(videoId) {
+  console.log(`\n🎯 Vídeo alvo: ${urlFor(videoId)}`);
 
   // Captura estatísticas antes de começar (se habilitado)
-  const before = config.REPORT ? await captureStats() : null;
+  const before = config.REPORT ? await captureStats(videoId) : null;
 
   // Divide as views em grupos de viewers simultâneos
   const groups = [];
@@ -289,7 +288,7 @@ function printReport(before, after) {
   }
 
   for (const group of groups) {
-    const tasks = group.map((i) => simulateView(i + 1));
+    const tasks = group.map((i) => simulateView(videoId, i + 1));
     await Promise.all(tasks);
 
     // Aguarda antes de iniciar o próximo grupo
@@ -299,9 +298,17 @@ function printReport(before, after) {
   }
 
   // Captura estatísticas depois (se habilitado)
-  const after = config.REPORT ? await captureStats() : null;
+  const after = config.REPORT ? await captureStats(videoId) : null;
 
   printReport(before, after);
+}
+
+(async () => {
+  console.log('🤖 YouTube Views Bot iniciado!');
+
+  for (const videoId of config.VIDEOS) {
+    await runVideo(videoId);
+  }
 
   console.log('\n🎉 Bot finalizado!');
   process.exit(0);

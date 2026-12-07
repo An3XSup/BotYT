@@ -107,7 +107,7 @@ copy .env.example .env
 3. Ele vai ter estas linhas:
 
 ```env
-VIDEO_ID=SEU_VIDEO_ID_AQUI
+VIDEOS=SEU_VIDEO_ID_AQUI
 TOTAL_VIEWS=10
 VIEW_DURATION=30
 VIEW_DELAY=5000
@@ -124,7 +124,7 @@ HEADLESS=true
 
 | Variável       | O que faz                                      | Exemplo                          | Recomendado para iniciante |
 | -------------- | ---------------------------------------------- | -------------------------------- | -------------------------- |
-| `VIDEO_ID`     | ID do vídeo que será "visualizado"            | `dQw4w9WgXcQ`                    | **Coloque o ID do seu vídeo** |
+| `VIDEOS`       | Lista de vídeos/lives (separados por vírgula) | `SEU_VIDEO_ID_AQUI`            | **Coloque o ID do seu vídeo** |
 | `TOTAL_VIEWS`  | Quantas views simular                         | `10`                             | Comece com `5` ou `10`     |
 | `VIEW_DURATION`| Segundos que o "viewer" assiste               | `30`                             | `15` a `60`                |
 | `VIEW_DELAY`   | Pausa entre views (em ms)                     | `5000`                           | `3000` a `10000`           |
@@ -139,7 +139,7 @@ HEADLESS=true
 Exemplo de arquivo pronto para uso:
 
 ```env
-VIDEO_ID=SEU_VIDEO_ID_AQUI
+VIDEOS=SEU_VIDEO_ID_AQUI
 TOTAL_VIEWS=10
 VIEW_DURATION=30
 VIEW_DELAY=5000
@@ -264,7 +264,7 @@ Quando terminar, aparecerá o relatório e a mensagem final:
 ## 🧠 Como o bot funciona
 
 1. O bot abre uma instância do Chrome via **Puppeteer**;
-2. Navega até a página de watch do vídeo;
+2. Para cada vídeo da lista `VIDEOS`, navega até a página de watch do vídeo;
 3. Dá play no vídeo (muted para respeitar autoplay);
 4. Detecta se o vídeo é uma live (via `liveStreamingId`) e espera o tempo definido (`LIVE_DURATION` para lives ou `VIEW_DURATION` para vídeos);
 5. Clica no botão de curtida (se habilitado);
@@ -279,6 +279,16 @@ Se o relatório estiver habilitado (`REPORT=true`), o bot ainda:
 9. Executa as ações;
 10. Captura as estatísticas do vídeo (**depois**);
 11. Mostra o **relatório** com os ganhos.
+
+---
+
+## 🎯 Modos de uso
+
+- **Vídeo único:** `VIDEOS=SEU_VIDEO_ID_AQUI`
+- **Live:** `VIDEOS=SEU_VIDEO_ID_DA_LIVE` + `LIVE_DURATION=60`
+- **Múltiplos vídeos/lives:** `VIDEOS=id1,id2,id3`
+
+O bot vai simular `TOTAL_VIEWS` para **cada vídeo** da lista.
 
 ---
 
