@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Views Bot - Painel</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111; color: #eee; margin: 0; padding: 20px; }
+    h1 { color: #ff0000; }
+    .card { background: #1e1e1e; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+    label { display: block; margin: 8px 0 4px; font-size: 14px; }
+    input, select { width: 100%; padding: 8px; margin-top: 4px; background: #333; border: 1px solid #444; color: #eee; }
+    button { padding: 10px 16px; margin-top: 12px; background: #c00; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+    button.stop { background: #444; }
+    pre { background: #000; padding: 12px; border-radius: 6px; height: 400px; overflow: auto; font-size: 12px; white-space: pre-wrap; }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+  </style>
+</head>
+<body>
+  <h1>🤖 YouTube Views Bot</h1>
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="videoId">Vídeo / Live (VIDEOS)</label>
+        <input id="videoId" placeholder="RKHglSQAviA" />
+      </div>
+      <div>
+        <label for="totalViews">Total de views</label>
+        <input id="totalViews" type="number" value="50" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="liveDuration">Duração live (seg)</label>
+        <input id="liveDuration" type="number" value="60" />
+      </div>
+      <div>
+        <label for="concurrentViews">Viewers simultâneos</label>
+        <input id="concurrentViews" type="number" value="50" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="likes">Curtir (true/false)</label>
+        <input id="likes" type="checkbox" checked />
+      </div>
+      <div>
+        <label for="comments">Comentar (true/false)</label>
+        <input id="comments" type="checkbox" checked />
+      </div>
+      <div>
+        <label for="report">Relatório (true/false)</label>
+        <input id="report" type="checkbox" checked />
+      </div>
+      <div>
+        <label for="headless">Headless (true/false)</label>
+        <input id="headless" type="checkbox" checked />
+      </div>
+    </div>
+    <button id="startBtn" onclick="start()">▶ Iniciar Bot</button>
+    <button class="stop" id="stopBtn" onclick="stop()">■ Parar Bot</button>
+  </div>
+  <div class="card">
+    <h3>Logs</h3>
+    <p id="status">Status: parado</p>
+    <pre id="logs">Aguardando...</pre>
+  </div>
+
+  <script>
+    async function refreshStatus() {
+      try {
+        const r = await fetch('/api/status');
+        const d = await r.json();
+        document.getElementById('status').textContent = 'Running: ' + d.running + (d.pid ? ' (PID ' + d.pid + ')' : '');
+      } catch (e) {}
+    }
+
+    async function refreshLogs() {
+      try {
+        const r = await fetch('/api/logs');
+        const d = await r.json();
+        document.getElementById('logs').textContent = d.logs.join('\n');
+      } catch (e) {}
+    }
+
+    async function start() {
+      const payload = {
+        videoId: document.getElementById('videoId').value,
+        totalViews: parseInt(document.getElementById('totalViews').value) || 50,
+        liveDuration: parseInt(document.getElementById('liveDuration').value) || 60,
+        concurrentViews: parseInt(document.getElementById('concurrentViews').value) || 50,
+        likes: document.getElementById('likes').checked,
+        comments: document.getElementById('comments').checked,
+        report: document.getElementById('report').checked,
+        headless: document.getElementById('headless').checked,
+      };
+      const r = await fetch('/api/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const d = await r.json();
+      if (!d.ok) alert('Erro: ' + (d.error || 'falha ao iniciar'));
+    }
+
+    async function stop() {
+      const r = await fetch('/api/stop', { method: 'POST' });
+      const d = await r.json();
+      if (!d.ok) alert('Erro ao parar');
+    }
+
+    setInterval(async () => {
+      await refreshStatus();
+      await refreshLogs();
+    }, 2000);
+  </script>
+</body>
+</html>

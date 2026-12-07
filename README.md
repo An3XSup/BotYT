@@ -241,6 +241,26 @@ O bot vai simular `TOTAL_VIEWS` para **cada vídeo** da lista.
 
 ---
 
+## 🖥️ Painel Web
+
+O bot pode ser controlado via painel web:
+
+1. Rode o servidor do painel:
+
+```bash
+node src/server.js
+```
+
+2. Abra no navegador: [http://localhost:3000](http://localhost:3000)
+
+3. Configure os campos e clique em **▶ Iniciar Bot**.
+
+4. Clique em **■ Parar Bot** para parar.
+
+O painel permite configurar vídeo(s), total de views, live duration, concurrent views, likes, comments, report e headless, além de acompanhar os logs em tempo real.
+
+---
+
 ## 📦 Estrutura do projeto
 
 ```
@@ -249,8 +269,11 @@ BotYT/
 ├── .env.example
 ├── .gitignore
 ├── start-live.bat
+├── public/
+│   └── dashboard.html
 └── src/
     ├── index.js
+    ├── server.js
     └── config.js
 ```
 
