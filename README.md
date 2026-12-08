@@ -261,26 +261,44 @@ O painel permite configurar vídeo(s), total de views, live duration, concurrent
 
 ---
 
-## 🐳 Deploy com Docker
+## 🐳 Deploy com Docker (rodar fora do seu PC)
 
-Para o bot rodar fora do seu PC (no servidor/VPS):
+Para o bot rodar fora do seu PC (no servidor/VPS), sem pesar seus recursos do PC:
 
-1. Instale o Docker
-2. Build da imagem:
+### Passo 1 — Instalar o Docker
+
+1. Instale o **Docker** no servidor/VPS
+2. Inicie o serviço do Docker
+
+### Passo 2 — Build da imagem
 
 ```bash
 docker build -t youtube-views-bot .
 ```
 
-3. Subir o container (com o `.env`):
+### Passo 3 — Subir o container (com o `.env`)
 
 ```bash
 docker run --env-file .env youtube-views-bot
 ```
 
-Para o painel web, use:
+### Passo 4 — Subir o painel web (se quiser controlar pelo navegador)
 
 ```bash
+docker build -t youtube-views-bot .
+docker run -p 3000:3000 --env-file .env youtube-views-bot
+```
+
+Depois acesse: **http://localhost:3000**
+
+### Resumo rápido:
+
+```bash
+# Build + Run (bot)
+docker build -t youtube-views-bot .
+docker run --env-file .env youtube-views-bot
+
+# Build + Run (painel web)
 docker build -t youtube-views-bot .
 docker run -p 3000:3000 --env-file .env youtube-views-bot
 ```
