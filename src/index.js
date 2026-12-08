@@ -280,6 +280,55 @@ function printReport(before, after) {
 }
 
 /**
+ * Envia notificação via Telegram (se configurado).
+ */
+async function sendTelegram(message) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return false;
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text: message }),
+    });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * Envia notificação via Discord (se configurado).
+ */
+async function sendDiscord(message) {
+  const webhook = process.env.DISCORD_WEBHOOK_URL;
+  if (!webhook) return false;
+  try {
+    await fetch(webhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: message }),
+    });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * Envia notificação final do bot.
+ */
+async function sendNotification(message) {
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+    await sendTelegram(message);
+  }
+  if (process.env.DISCORD_WEBHOOK_URL) {
+    await sendDiscord(message);
+  }
+}
+
+/**
  * Executa o bot para um vídeo específico.
  */
 async function runVideo(videoId) {
@@ -343,6 +392,15 @@ async function runVideo(videoId) {
   for (const videoId of config.VIDEOS) {
     await runVideo(videoId);
   }
+
+  const finalMessage = [
+    '🎉 Bot finalizado!',
+    `📊 Views simuladas: ${config.TOTAL_VIEWS}`,
+    `👍 Likes enviados: ${likesSent}`,
+    `💬 Comentários enviados: ${commentsSent}`,
+  ].join('\n');
+
+  await sendNotification(finalMessage);
 
   console.log('\n🎉 Bot finalizado!');
 })().catch((error) => {
